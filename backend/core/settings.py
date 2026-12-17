@@ -31,7 +31,14 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'default-unsafe-key')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv(
+        'ALLOWED_HOSTS',
+        '127.0.0.1,localhost,.vercel.app,trackexpenses.nareshdev.in',
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -72,7 +79,17 @@ MIDDLEWARE = [
 # Frontend URL jahan React chal raha hai
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
-    "https://expense-tracking-alpha-eight.vercel.app",
+    "http://127.0.0.1:5173",
+    "https://trackexpenses.nareshdev.in",
+]
+
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://trackexpenses.nareshdev.in",
+    "https://*.vercel.app",
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -138,6 +155,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Default primary key field type
@@ -147,7 +165,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_USER_MODEL = 'authentication.User'
 
 # CORS
-CORS_ALLOW_ALL_ORIGINS = True # Adjust this in production
+CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False') == 'True'
 
 # Django REST Framework Settings
 REST_FRAMEWORK = {

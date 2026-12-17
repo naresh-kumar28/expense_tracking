@@ -38,9 +38,15 @@ export default function Expenses() {
     try {
       setLoading(true);
       const res = await expenseService.getExpenses();
-      setExpenses(res.data);
+      const data = Array.isArray(res.data)
+        ? res.data
+        : Array.isArray(res.data?.results)
+          ? res.data.results
+          : [];
+      setExpenses(data);
     } catch (error) {
       console.error("Error fetching expenses", error);
+      setExpenses([]);
     } finally {
       setLoading(false);
     }
@@ -49,9 +55,10 @@ export default function Expenses() {
   const fetchCategories = async () => {
     try {
       const res = await expenseService.getCategories();
-      setCategories(res.data);
+      setCategories(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Error fetching categories", error);
+      setCategories([]);
     }
   };
 
@@ -127,8 +134,12 @@ export default function Expenses() {
   };
 
   // Filter Logic
-  const filteredExpenses = expenses.filter(exp => {
-    const matchSearch = exp.category.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  const safeExpenses = Array.isArray(expenses) ? expenses : [];
+  const safeCategories = Array.isArray(categories) ? categories : [];
+
+  const filteredExpenses = safeExpenses.filter(exp => {
+    const category = exp.category || '';
+    const matchSearch = category.toLowerCase().includes(searchTerm.toLowerCase()) || 
                        (exp.description && exp.description.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchCategory = categoryFilter ? exp.category === categoryFilter : true;
     const matchStart = startDate ? new Date(exp.date) >= new Date(startDate) : true;
@@ -170,7 +181,7 @@ export default function Expenses() {
             className="input-field cursor-pointer"
           >
             <option value="">All Categories</option>
-            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+            {safeCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
           </select>
           
           <input 
@@ -262,7 +273,7 @@ export default function Expenses() {
                 <label className="block text-sm font-medium mb-1 dark:text-neutral-300">Category <span className="text-red-500">*</span></label>
                 <input required type="text" list="category-list" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="input-field" placeholder="Type or select category (Food, Cloth etc.)" />
                 <datalist id="category-list">
-                  {categories.map(c => <option key={c} value={c} />)}
+                  {safeCategories.map(c => <option key={c} value={c} />)}
                 </datalist>
               
               </div>
